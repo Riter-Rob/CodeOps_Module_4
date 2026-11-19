@@ -1,0 +1,13 @@
+# Build outputs
+bin/
+obj/
+
+# Local CLI environment cache
+.appdata/
+.dotnet/
+.nuget/
+
+# IDE files
+.vscode/
+.idea/
+*.user
