@@ -6,6 +6,7 @@ obj/
 .appdata/
 .dotnet/
 .nuget/
+NuGet.Config
 
 # IDE files
 .vscode/

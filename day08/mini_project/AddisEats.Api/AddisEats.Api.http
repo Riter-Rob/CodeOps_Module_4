@@ -1,0 +1,58 @@
+@host = http://localhost:5217
+
+### Fails data annotation: invalid Ethiopian mobile number
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0811223344",
+  "items": [
+    { "menuItemId": 1, "quantity": 2 }
+  ]
+}
+
+### Fails business rule: restaurant does not exist (404)
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 9999,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    { "menuItemId": 1, "quantity": 1 }
+  ]
+}
+
+### Fails business rule: menu item belongs to another restaurant (422)
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    { "menuItemId": 999, "quantity": 1 }
+  ]
+}
+
+### Successful Order Creation (201)
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 6, "quantity": 1 }
+  ]
+}

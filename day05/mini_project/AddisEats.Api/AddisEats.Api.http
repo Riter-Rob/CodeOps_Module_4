@@ -1,0 +1,19 @@
+@host = http://localhost:5217
+
+### All restaurants
+GET {{host}}/api/v1/restaurants
+
+### Filtered and paged restaurants
+GET {{host}}/api/v1/restaurants?area=Bole&page=1&limit=5
+
+### Single restaurant by id
+GET {{host}}/api/v1/restaurants/1
+
+### The 404 case
+GET {{host}}/api/v1/restaurants/9999
+
+### Nested menu
+GET {{host}}/api/v1/restaurants/1/menu
+
+### Empty menu for existing restaurant (returns 200 with [])
+GET {{host}}/api/v1/restaurants/12/menu

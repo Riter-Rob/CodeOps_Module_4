@@ -1,0 +1,32 @@
+@host = http://localhost:5217
+
+### Fails route constraint :int -> returns 404
+GET {{host}}/api/v1/restaurants/abc
+
+### Multi-area query filter
+GET {{host}}/api/v1/restaurants?areas=Bole&areas=Piassa&page=1&limit=5
+
+### Create an order
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 6, "quantity": 2 }
+  ]
+}
+
+### Read the created order
+GET {{host}}/api/v1/orders/101
+
+### Update order status
+PATCH {{host}}/api/v1/orders/101/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
