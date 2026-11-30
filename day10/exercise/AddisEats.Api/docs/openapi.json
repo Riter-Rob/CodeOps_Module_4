@@ -1,0 +1,768 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "AddisEats Delivery API",
+    "description": "RESTful food delivery API for Addis Ababa restaurants and orders.",
+    "contact": {
+      "name": "AddisEats Engineering Team",
+      "email": "api@addiseats.et"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/Orders/{id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Retrieve an order by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order unique identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns order details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "If the order does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Cancel an active order.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order unique identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Order successfully cancelled."
+          },
+          "404": {
+            "description": "If the order does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "If the order is already delivered and cannot be cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Orders": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Place a new food delivery order.",
+        "requestBody": {
+          "description": "Order request with delivery details and item list.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order successfully created and accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If model validation fails (e.g., invalid phone format).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "If the requested restaurant is not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "If the restaurant is closed or unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "If one or more menu items do not belong to the restaurant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Orders/{id}/status": {
+      "patch": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Update the lifecycle status of an existing order.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Order unique identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "New status value (Placed, Preparing, OutForDelivery, Delivered, Cancelled).",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order status successfully updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "If the provided status string is not a valid status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "If the order does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "If the status transition is invalid (e.g., cancelling a delivered order).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Restaurants": {
+      "get": {
+        "tags": [
+          "Restaurants"
+        ],
+        "summary": "Search and list active restaurants with optional filtering and pagination.",
+        "parameters": [
+          {
+            "name": "Area",
+            "in": "query",
+            "description": "Neighborhood filter.",
+            "schema": {
+              "type": "string",
+              "example": "Bole"
+            },
+            "example": "Bole"
+          },
+          {
+            "name": "Areas",
+            "in": "query",
+            "description": "Multiple neighborhoods filter.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "MaxFeeEtb",
+            "in": "query",
+            "description": "Maximum delivery fee filter in ETB.",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "example": 60
+            },
+            "example": 60
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "Page number (1-based).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "description": "Page size limit (capped at 50).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 20
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the filtered page of restaurants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RestaurantDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Restaurants/{id}": {
+      "get": {
+        "tags": [
+          "Restaurants"
+        ],
+        "summary": "Retrieve a single restaurant by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Restaurant unique identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the requested restaurant details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "If no restaurant is found with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Restaurants/{id}/menu": {
+      "get": {
+        "tags": [
+          "Restaurants"
+        ],
+        "summary": "Retrieve the menu for a specific restaurant.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Restaurant unique identifier.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Optional category filter (e.g., Traditional, Vegetarian).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns list of available menu items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MenuItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "If the restaurant does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOrderItemRequest": {
+        "required": [
+          "menuItemId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "menuItemId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "ID of the menu item.",
+            "format": "int32",
+            "example": 1
+          },
+          "quantity": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Quantity of portions to order (1 to 50).",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "additionalProperties": false,
+        "description": "Single item payload for placing an order."
+      },
+      "CreateOrderRequest": {
+        "required": [
+          "area",
+          "customerName",
+          "items",
+          "phone",
+          "restaurantId"
+        ],
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Target restaurant identifier.",
+            "format": "int32",
+            "example": 1
+          },
+          "customerName": {
+            "maxLength": 60,
+            "minLength": 2,
+            "type": "string",
+            "description": "Full name of the customer placing the order.",
+            "example": "Dawit Tesfaye"
+          },
+          "area": {
+            "maxLength": 60,
+            "minLength": 2,
+            "type": "string",
+            "description": "Delivery neighborhood in Addis Ababa.",
+            "example": "Bole"
+          },
+          "phone": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Contact phone number in Ethiopian format.",
+            "example": "0911223344"
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateOrderItemRequest"
+            },
+            "description": "Ordered items list."
+          },
+          "isScheduled": {
+            "type": "boolean",
+            "description": "Whether this is a scheduled order.",
+            "example": false
+          },
+          "scheduledFor": {
+            "type": "string",
+            "description": "Optional delivery date/time if scheduled.",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request payload to place a new food order."
+      },
+      "MenuItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Menu item ID.",
+            "format": "int32",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Dish name.",
+            "nullable": true,
+            "example": "Special Doro Wat"
+          },
+          "category": {
+            "type": "string",
+            "description": "Category.",
+            "nullable": true,
+            "example": "Traditional"
+          },
+          "priceEtb": {
+            "type": "number",
+            "description": "Price in Ethiopian Birr.",
+            "format": "double",
+            "example": 450
+          }
+        },
+        "additionalProperties": false,
+        "description": "Public representation of a restaurant menu item."
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Order identifier.",
+            "format": "int32",
+            "example": 101
+          },
+          "restaurantId": {
+            "type": "integer",
+            "description": "Restaurant identifier.",
+            "format": "int32",
+            "example": 1
+          },
+          "customerName": {
+            "type": "string",
+            "description": "Customer name.",
+            "nullable": true,
+            "example": "Dawit Tesfaye"
+          },
+          "area": {
+            "type": "string",
+            "description": "Delivery area.",
+            "nullable": true,
+            "example": "Bole"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Masked customer phone.",
+            "nullable": true,
+            "example": "091***44"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current delivery status.",
+            "nullable": true,
+            "example": "Placed"
+          },
+          "placedOn": {
+            "type": "string",
+            "description": "Timestamp of order creation.",
+            "format": "date-time"
+          },
+          "totalEtb": {
+            "type": "number",
+            "description": "Total order cost in ETB.",
+            "format": "double",
+            "example": 950
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            },
+            "description": "List of ordered items.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Public representation of a placed order."
+      },
+      "OrderItemDto": {
+        "type": "object",
+        "properties": {
+          "menuItemId": {
+            "type": "integer",
+            "description": "Menu item identifier.",
+            "format": "int32",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Dish name.",
+            "nullable": true,
+            "example": "Special Doro Wat"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Quantity ordered.",
+            "format": "int32",
+            "example": 2
+          },
+          "unitPriceEtb": {
+            "type": "number",
+            "description": "Unit price in ETB.",
+            "format": "double",
+            "example": 450
+          },
+          "lineTotalEtb": {
+            "type": "number",
+            "description": "Total line price in ETB.",
+            "format": "double",
+            "example": 900
+          }
+        },
+        "additionalProperties": false,
+        "description": "Order line item summary."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "RestaurantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique restaurant identifier.",
+            "format": "int32",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Restaurant display name.",
+            "nullable": true,
+            "example": "Yod Abyssinia"
+          },
+          "area": {
+            "type": "string",
+            "description": "Delivery neighborhood in Addis Ababa.",
+            "nullable": true,
+            "example": "Bole"
+          },
+          "deliveryFeeEtb": {
+            "type": "number",
+            "description": "Standard delivery fee in ETB.",
+            "format": "double",
+            "example": 50
+          }
+        },
+        "additionalProperties": false,
+        "description": "Public representation of a restaurant."
+      },
+      "UpdateOrderStatusRequest": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "minLength": 1,
+            "type": "string",
+            "description": "New status value.",
+            "example": "Preparing"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Request payload to update an order status."
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      }
+    }
+  }
+}

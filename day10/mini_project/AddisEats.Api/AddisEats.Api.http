@@ -1,0 +1,53 @@
+@AddisEats_HostAddress = http://localhost:5000
+
+### 1. Get All Restaurants
+GET {{AddisEats_HostAddress}}/api/v1/restaurants?area=Bole&limit=10
+Accept: application/json
+X-Correlation-Id: test-corr-001
+
+### 2. Get Restaurant by ID
+GET {{AddisEats_HostAddress}}/api/v1/restaurants/1
+Accept: application/json
+
+### 3. Get Menu for Restaurant
+GET {{AddisEats_HostAddress}}/api/v1/restaurants/1/menu
+Accept: application/json
+
+### 4. Create Order
+POST {{AddisEats_HostAddress}}/api/v1/orders
+Content-Type: application/json
+X-Correlation-Id: test-corr-002
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    {
+      "menuItemId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### 5. Get Order by ID
+GET {{AddisEats_HostAddress}}/api/v1/orders/101
+Accept: application/json
+
+### 6. Update Order Status
+PATCH {{AddisEats_HostAddress}}/api/v1/orders/101/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### 7. Swagger JSON Spec
+GET {{AddisEats_HostAddress}}/swagger/v1/swagger.json
+Accept: application/json
+
+### 8. Admin Portal (Protected)
+GET {{AddisEats_HostAddress}}/admin
+X-Api-Key: addis-secret-key-2026
+Accept: application/json

@@ -1,0 +1,27 @@
+@host = http://localhost:5217
+
+### Request with custom correlation ID
+GET {{host}}/api/v1/restaurants
+X-Correlation-Id: custom-trace-12345
+
+### Admin branch without API Key -> short-circuits with 401
+GET {{host}}/admin/stats
+
+### Admin branch with valid API Key -> returns 200
+GET {{host}}/admin/stats
+X-Api-Key: addis-secret-key-2026
+
+### Normal order creation with correlation ID returned in headers
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+X-Correlation-Id: order-run-9988
+
+{
+  "restaurantId": 1,
+  "customerName": "Dawit Tesfaye",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    { "menuItemId": 1, "quantity": 1 }
+  ]
+}
