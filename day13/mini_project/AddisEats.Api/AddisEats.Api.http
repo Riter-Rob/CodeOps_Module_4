@@ -1,0 +1,66 @@
+@AddisEats_HostAddress = http://localhost:5000
+
+### 1. Hostile Over-Posting in Register: Attempting to register as a Restaurant
+POST {{AddisEats_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "phone": "0911776655",
+  "fullName": "Sneaky User",
+  "password": "Password123!",
+  "role": "Restaurant"
+}
+# Expected: User is registered with Role="Customer" because role is not bound from DTO.
+
+### 2. Login as Registered Customer
+# @name loginUser
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911776655",
+  "password": "Password123!"
+}
+
+@userToken = {{loginUser.response.body.accessToken}}
+
+### 3. Hostile Over-Posting in Order: Injecting totalEtb and customerId
+POST {{AddisEats_HostAddress}}/api/v1/orders
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "restaurantId": 1,
+  "customerName": "Sneaky User",
+  "area": "Bole",
+  "phone": "0911776655",
+  "totalEtb": 1.00,
+  "customerId": 9999,
+  "items": [
+    {
+      "menuItemId": 1,
+      "quantity": 2
+    }
+  ]
+}
+# Expected: TotalEtb is computed server-side (900.00 ETB), customerId is bound from JWT (not 9999).
+
+### 4. Hostile Rate Limiting Trigger (Exceeding 5 requests/min on auth)
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911776655",
+  "password": "WrongPassword!"
+}
+# Repeat > 5 times to trigger HTTP 429 Too Many Requests with Retry-After header.
+
+### 5. Inspect Security Headers on Response
+GET {{AddisEats_HostAddress}}/api/v1/restaurants
+Accept: application/json
+# Expected Headers:
+# X-Content-Type-Options: nosniff
+# X-Frame-Options: DENY
+# Referrer-Policy: no-referrer
+# Content-Security-Policy: default-src 'none'
+# Server header is removed.

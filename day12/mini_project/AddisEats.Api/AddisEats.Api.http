@@ -1,0 +1,105 @@
+@AddisEats_HostAddress = http://localhost:5000
+
+### 1. Login as Almaz (Customer - ID 42)
+# @name loginAlmaz
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911223344",
+  "password": "Password123!"
+}
+
+@almazToken = {{loginAlmaz.response.body.accessToken}}
+
+### 2. Login as Dawit (Customer - ID 45)
+# @name loginDawit
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911556677",
+  "password": "Password123!"
+}
+
+@dawitToken = {{loginDawit.response.body.accessToken}}
+
+### 3. Login as Courier (Dawit Courier - ID 44)
+# @name loginCourier
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911445566",
+  "password": "Password123!"
+}
+
+@courierToken = {{loginCourier.response.body.accessToken}}
+
+### 4. Login as Restaurant Manager (Yod Abyssinia - ID 43)
+# @name loginRestaurant
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911334455",
+  "password": "Password123!"
+}
+
+@restaurantToken = {{loginRestaurant.response.body.accessToken}}
+
+### 5. Almaz places Order #101
+# @name createOrder
+POST {{AddisEats_HostAddress}}/api/v1/orders
+Content-Type: application/json
+Authorization: Bearer {{almazToken}}
+
+{
+  "restaurantId": 1,
+  "customerName": "Almaz Bekele",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    {
+      "menuItemId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### 6. Almaz reads her own Order #101 (Expected: 200 OK)
+GET {{AddisEats_HostAddress}}/api/v1/orders/101
+Authorization: Bearer {{almazToken}}
+
+### 7. Cross-Account BOLA Attack: Dawit attempts to read Almaz's Order #101 (Expected: 403 Forbidden)
+GET {{AddisEats_HostAddress}}/api/v1/orders/101
+Authorization: Bearer {{dawitToken}}
+
+### 8. Restaurant Manager reads Order #101 placed with Restaurant #1 (Expected: 200 OK)
+GET {{AddisEats_HostAddress}}/api/v1/orders/101
+Authorization: Bearer {{restaurantToken}}
+
+### 9. Courier attempts to add a menu item (Expected: 403 Forbidden due to VerifiedRestaurant policy)
+POST {{AddisEats_HostAddress}}/api/v1/restaurants/1/menu
+Content-Type: application/json
+Authorization: Bearer {{courierToken}}
+
+{
+  "name": "Bozena Shiro",
+  "category": "Traditional",
+  "priceEtb": 240.00
+}
+
+### 10. Restaurant Manager adds menu item with VerifiedRestaurant policy (Expected: 201 Created)
+POST {{AddisEats_HostAddress}}/api/v1/restaurants/1/menu
+Content-Type: application/json
+Authorization: Bearer {{restaurantToken}}
+
+{
+  "name": "Bozena Shiro",
+  "category": "Traditional",
+  "priceEtb": 240.00
+}
+
+### 11. Anonymous call to protected endpoint (Expected: 401 Unauthorized via FallbackPolicy)
+GET {{AddisEats_HostAddress}}/api/v1/orders/101

@@ -1,0 +1,80 @@
+@AddisEats_HostAddress = http://localhost:5000
+
+### 1. Register a New Customer
+POST {{AddisEats_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "phone": "0911998877",
+  "fullName": "Bethlehem Tadesse",
+  "password": "Password123!"
+}
+
+### 2. Login as Seeded Customer (Almaz Bekele)
+# @name login
+POST {{AddisEats_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0911223344",
+  "password": "Password123!"
+}
+
+### Store token from login
+@token = {{login.response.body.accessToken}}
+@refreshToken = {{login.response.body.refreshToken}}
+
+### 3. Authorized Call (Create Order with Token)
+POST {{AddisEats_HostAddress}}/api/v1/orders
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "restaurantId": 1,
+  "customerName": "Almaz Bekele",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    {
+      "menuItemId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### 4. Unauthorized Call (No Token -> returns 401 Unauthorized)
+POST {{AddisEats_HostAddress}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Almaz Bekele",
+  "area": "Bole",
+  "phone": "0911223344",
+  "items": [
+    {
+      "menuItemId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### 5. Refresh Access Token (Rotation)
+POST {{AddisEats_HostAddress}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 6. Logout
+POST {{AddisEats_HostAddress}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 7. Public Anonymous Endpoint (Browse Restaurants)
+GET {{AddisEats_HostAddress}}/api/v1/restaurants
+Accept: application/json

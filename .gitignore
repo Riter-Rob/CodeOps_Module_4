@@ -12,3 +12,7 @@ NuGet.Config
 .vscode/
 .idea/
 *.user
+
+# File uploads and notifications outbox
+uploads/
+outbox/

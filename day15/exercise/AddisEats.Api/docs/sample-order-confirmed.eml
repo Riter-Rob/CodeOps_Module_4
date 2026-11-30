@@ -1,0 +1,28 @@
+From: notifications@addiseats.et
+To: almaz@example.com
+Subject: Your Addis Eats Order Confirmation
+Date: Mon, 30 Nov 2026 19:40:00 +0300
+Message-ID: <order-101-confirm@addiseats.et>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----AddisEatsBoundary_Sample01"
+
+------AddisEatsBoundary_Sample01
+Content-Type: text/plain; charset=utf-8
+
+Addis Eats: Order AE-2026-0101 confirmed (900.00 ETB). Arriving in Bole soon.
+
+------AddisEatsBoundary_Sample01
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html>
+<head><title>Order Confirmed</title></head>
+<body>
+  <h2>Order Confirmed!</h2>
+  <p>Dear Almaz Bekele,</p>
+  <p>Your order <strong>AE-2026-0101</strong> for <strong>900.00 ETB</strong> has been received at 19:40, 30 November 2026.</p>
+  <p>Delivering to: Bole</p>
+</body>
+</html>
+
+------AddisEatsBoundary_Sample01--
