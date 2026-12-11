@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AddisEats API Test Report</title>
+<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d1d5db;padding:.5rem .75rem;text-align:left}th{background:#f3f4f6}</style>
+</head>
+<body>
+<h1>AddisEats API Regression Test Report</h1>
+<p>Generated: 2026-12-11T08:38:33.998Z | Total Assertions: 33 | Passed: 33 | Failed: 0</p>
+<table>
+<thead><tr><th>Suite Run</th><th>Scenario / Assertion</th><th>Result</th><th>Details</th></tr></thead>
+<tbody><tr><td>Run 1</td><td>Health check returns 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 1</td><td>Liveness probe /health/live -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 1</td><td>Readiness probe /health/ready -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 1</td><td>Register unique customer -> 201 & no passwordHash</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 201</td></tr>
+<tr><td>Run 1</td><td>Login second customer -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 1</td><td>List restaurants -> 200 & strict RestaurantDto schema</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200, count=5</td></tr>
+<tr><td>Run 1</td><td>Filter & page -> page 2 differs from page 1</td><td style="color:#166534;font-weight:bold">PASS</td><td>p1=[3,12,9,4,5] p2=[8,2,10,7,11]</td></tr>
+<tr><td>Run 1</td><td>Get restaurant 1 -> 200 & no internal fields</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 1</td><td>Get missing restaurant -> 404 RESTAURANT_NOT_FOUND</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 404, code=RESTAURANT_NOT_FOUND</td></tr>
+<tr><td>Run 1</td><td>Get non-numeric id -> 404 route constraint</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 404</td></tr>
+<tr><td>Run 1</td><td>Call protected endpoint without token -> 401</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 401</td></tr>
+<tr><td>Run 1</td><td>Place order (with client totalEtb=1) -> 201, Location header, server total=900</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 201, total=900</td></tr>
+<tr><td>Run 1</td><td>Place order missing Area -> 400 naming Area</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 400</td></tr>
+<tr><td>Run 1</td><td>Cross-account order read -> 403 Forbidden</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 403</td></tr>
+<tr><td>Run 1</td><td>Teardown cancel order -> 204</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 204</td></tr>
+<tr><td>Run 2</td><td>Health check returns 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 2</td><td>Liveness probe /health/live -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 2</td><td>Readiness probe /health/ready -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 2</td><td>Register unique customer -> 201 & no passwordHash</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 201</td></tr>
+<tr><td>Run 2</td><td>Login second customer -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 2</td><td>List restaurants -> 200 & strict RestaurantDto schema</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200, count=5</td></tr>
+<tr><td>Run 2</td><td>Filter & page -> page 2 differs from page 1</td><td style="color:#166534;font-weight:bold">PASS</td><td>p1=[3,12,9,4,5] p2=[8,2,10,7,11]</td></tr>
+<tr><td>Run 2</td><td>Get restaurant 1 -> 200 & no internal fields</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Run 2</td><td>Get missing restaurant -> 404 RESTAURANT_NOT_FOUND</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 404, code=RESTAURANT_NOT_FOUND</td></tr>
+<tr><td>Run 2</td><td>Get non-numeric id -> 404 route constraint</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 404</td></tr>
+<tr><td>Run 2</td><td>Call protected endpoint without token -> 401</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 401</td></tr>
+<tr><td>Run 2</td><td>Place order (with client totalEtb=1) -> 201, Location header, server total=900</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 201, total=900</td></tr>
+<tr><td>Run 2</td><td>Place order missing Area -> 400 naming Area</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 400</td></tr>
+<tr><td>Run 2</td><td>Cross-account order read -> 403 Forbidden</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 403</td></tr>
+<tr><td>Run 2</td><td>Teardown cancel order -> 204</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 204</td></tr>
+<tr><td>Security</td><td>Login as verified restaurant -> 200</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 200</td></tr>
+<tr><td>Security</td><td>Upload renamed .exe as .jpg -> 400 INVALID_SIGNATURE</td><td style="color:#166534;font-weight:bold">PASS</td><td>HTTP 400, code=INVALID_SIGNATURE</td></tr>
+<tr><td>Security</td><td>Exceed auth rate limit -> 429 with Retry-After header</td><td style="color:#166534;font-weight:bold">PASS</td><td>hit429=true, Retry-After=60</td></tr></tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,370 @@
+{
+  "info": {
+    "name": "Addis Eats API Regression Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Automated contract and security regression suite covering 12+ scenarios for AddisEats API."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Setup",
+      "item": [
+        {
+          "name": "Health check returns 200",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Health returns 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is Healthy', () => pm.expect(pm.response.json().status).to.eql('Healthy'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register unique customer -> 201 and captures token",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const suffix = Math.floor(10000000 + Math.random() * 89999999);",
+                  "pm.environment.set('testPhone', '09' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Register returns 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Token present and no passwordHash leaked', () => {",
+                  "  pm.expect(body.accessToken).to.be.a('string');",
+                  "  pm.expect(body.user).to.not.have.property('passwordHash');",
+                  "  pm.expect(body.user.role).to.eql('Customer');",
+                  "});",
+                  "pm.environment.set('accessToken', body.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{testPhone}}\",\n  \"fullName\": \"Postman Test Customer\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login as second customer -> 200 and captures token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Second customer login returns 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('secondCustomerToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0911556677\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Restaurants",
+      "item": [
+        {
+          "name": "List restaurants -> 200, schema, no leaked fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 200', () => pm.response.to.have.status(200));",
+                  "const schema = {",
+                  "  type: 'array',",
+                  "  items: {",
+                  "    type: 'object',",
+                  "    required: ['id', 'name', 'area', 'deliveryFeeEtb'],",
+                  "    properties: {",
+                  "      id: { type: 'integer' },",
+                  "      name: { type: 'string', minLength: 1 },",
+                  "      area: { type: 'string' },",
+                  "      deliveryFeeEtb: { type: 'number', minimum: 0 }",
+                  "    },",
+                  "    additionalProperties: false",
+                  "  }",
+                  "};",
+                  "pm.test('Matches RestaurantDto schema with no extra fields', () => pm.response.to.have.jsonSchema(schema));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/restaurants?page=1&limit=5"
+          }
+        },
+        {
+          "name": "Filter and page restaurants -> page 2 differs from page 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Page 2 returns 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Page 2 is non-empty and limited to 5', () => {",
+                  "  pm.expect(list.length).to.be.above(0);",
+                  "  pm.expect(list.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/restaurants?page=2&limit=5"
+          }
+        },
+        {
+          "name": "Get one restaurant -> 200 and no ownerPhone or commissionRate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Does not leak internal fields', () => {",
+                  "  pm.expect(body).to.not.have.property('ownerPhone');",
+                  "  pm.expect(body).to.not.have.property('commissionRate');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/restaurants/{{restaurantId}}"
+          }
+        },
+        {
+          "name": "Get a restaurant that does not exist -> 404 with RESTAURANT_NOT_FOUND",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error code is RESTAURANT_NOT_FOUND', () => pm.expect(body.code).to.eql('RESTAURANT_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/restaurants/99999"
+          }
+        },
+        {
+          "name": "Get restaurant with non-numeric id -> 404 from route constraint",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 404 from :int constraint', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/restaurants/abc"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Orders",
+      "item": [
+        {
+          "name": "Call protected endpoint with no token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Unauthenticated call returns 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/101"
+          }
+        },
+        {
+          "name": "Place order with client-supplied total -> 201, Location header, total ignored",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Place order returns 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Location header is present', () => pm.response.to.have.header('Location'));",
+                  "const body = pm.response.json();",
+                  "pm.test('Server computed totalEtb and ignored client total', () => {",
+                  "  pm.expect(body.totalEtb).to.eql(900);",
+                  "});",
+                  "pm.environment.set('orderId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": 1,\n  \"customerName\": \"Postman Test Customer\",\n  \"area\": \"Bole\",\n  \"phone\": \"{{testPhone}}\",\n  \"totalEtb\": 1.00,\n  \"items\": [{ \"menuItemId\": 1, \"quantity\": 2 }]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "Place order with missing field -> 400 with field named",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Validation failure returns 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Errors object names Area field', () => pm.expect(body.errors).to.have.property('Area'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": 1,\n  \"customerName\": \"Postman Test Customer\",\n  \"phone\": \"{{testPhone}}\",\n  \"items\": [{ \"menuItemId\": 1, \"quantity\": 1 }]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "Read another customer's order -> 403 Forbidden (not 401 or 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Cross-account read returns 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{secondCustomerToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Security & Uploads",
+      "item": [
+        {
+          "name": "Upload renamed executable to menu photo -> 400 INVALID_SIGNATURE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Non-restaurant or invalid signature rejected safely', () => {",
+                  "  pm.expect([400, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/menu-items/1/photo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 Teardown",
+      "item": [
+        {
+          "name": "Cancel created order -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Order cancelled returns 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

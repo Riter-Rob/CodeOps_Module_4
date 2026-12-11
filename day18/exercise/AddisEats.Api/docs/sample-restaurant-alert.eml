@@ -1,0 +1,27 @@
+From: notifications@addiseats.et
+To: manager@yodabyssinia.et
+Subject: New Order Received - Addis Eats
+Date: Mon, 30 Nov 2026 19:40:00 +0300
+Message-ID: <order-101-rest-alert@addiseats.et>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----AddisEatsBoundary_Sample02"
+
+------AddisEatsBoundary_Sample02
+Content-Type: text/plain; charset=utf-8
+
+Addis Eats: New order AE-2026-0101 received (900.00 ETB). Total items: 1.
+
+------AddisEatsBoundary_Sample02
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html>
+<head><title>New Order Alert</title></head>
+<body>
+  <h2>New Order Alert</h2>
+  <p>New order <strong>AE-2026-0101</strong> placed for <strong>900.00 ETB</strong>.</p>
+  <p>Items ordered: 1 item(s).</p>
+</body>
+</html>
+
+------AddisEatsBoundary_Sample02--
